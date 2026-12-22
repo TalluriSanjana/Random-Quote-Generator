@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Quote Generator</title>
+    <style>
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            background: linear-gradient(135deg, #ffe1ec, #f8b8d0);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        h1 {
+            color: #d63384;
+            margin-bottom: 30px;
+        }
+
+        #quote {
+            font-size: 23px;
+            color: #444;
+            line-height: 1.6;
+            margin: 25px 0;
+        }
+
+        #author {
+            color: #d63384;
+            margin-bottom: 30px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: #d63384;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 30px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #a61e61;
+            transform: scale(1.05);
+        }
+
+        .favorite-item {
+            background: #ffe1ec;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+        }
+
+        .favorite-item p {
+            margin: 0 0 6px;
+        }
+
+        .favorite-item button {
+            margin-top: 10px;
+            padding: 8px 18px;
+            background: #a61e61;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Random Quote Generator</h1>
+
+        <p id="quote">Believe in yourself!</p>
+        <h3 id="author">- Unknown</h3>
+
+        <div class="actions">
+            <button type="button" onclick="newQuote()">New Quote</button>
+            <button type="button" onclick="copyQuote()">Copy Quote</button>
+            <button type="button" onclick="addFavorite()">❤️ Add to Favorites</button>
+        </div>
+
+        <h2>My Favorite Quotes</h2>
+        <div id="favorites"></div>
+    </div>
+
+    <script>
+        const quotes = [
+            { text: "Believe in yourself!", author: "Unknown" },
+            { text: "Never give up on your dreams.", author: "Nelson Mandela" },
+            { text: "Success comes from hard work.", author: "Thomas Edison" },
+            { text: "Every day is a new beginning.", author: "Unknown" },
+            { text: "Dream big and work hard.", author: "Unknown" },
+            { text: "Stay positive and keep learning.", author: "Unknown" },
+            { text: "Knowledge is power.", author: "Francis Bacon" },
+            { text: "Make today amazing.", author: "Unknown" },
+            { text: "Believe you can and you are halfway there.", author: "Theodore Roosevelt" },
+            { text: "Great things take time.", author: "Unknown" }
+        ];
+
+        let previousIndex = -1;
+
+        function newQuote() {
+            let random;
+            do {
+                random = Math.floor(Math.random() * quotes.length);
+            } while (quotes.length > 1 && random === previousIndex);
+
+            previousIndex = random;
+            document.getElementById("quote").innerText = quotes[random].text;
+            document.getElementById("author").innerText = "- " + quotes[random].author;
+        }
+
+        function copyQuote() {
+            const quote = document.getElementById("quote").innerText;
+            const author = document.getElementById("author").innerText;
+
+            if (!navigator.clipboard) {
+                alert("Clipboard API not supported in this browser.");
+                return;
+            }
+
+            navigator.clipboard.writeText(`${quote} ${author}`)
+                .then(() => alert("Quote copied successfully!"))
+                .catch(() => alert("Failed to copy quote."));
+        }
+
+        function getFavorites() {
+            try {
+                return JSON.parse(localStorage.getItem("favorites") || "[]");
+            } catch {
+                return [];
+            }
+        }
+
+        function addFavorite() {
+            const quote = document.getElementById("quote").innerText;
+            const author = document.getElementById("author").innerText;
+            const favorites = getFavorites();
+
+            if (favorites.some(item => item.quote === quote && item.author === author)) {
+                alert("Already added to favorites!");
+                return;
+            }
+
+            favorites.push({ quote, author });
+            localStorage.setItem("favorites", JSON.stringify(favorites));
+            displayFavorites();
+            alert("Added to Favorites!");
+        }
+
+        function displayFavorites() {
+            const favorites = getFavorites();
+            const container = document.getElementById("favorites");
+            container.innerHTML = "";
+
+            favorites.forEach((item, index) => {
+                const card = document.createElement("div");
+                card.className = "favorite-item";
+
+                const p = document.createElement("p");
+                p.textContent = item.quote;
+
+                const small = document.createElement("small");
+                small.textContent = item.author;
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.textContent = "Remove";
+                btn.addEventListener("click", () => removeFavorite(index));
+
+                card.append(p, small, document.createElement("br"), btn);
+                container.appendChild(card);
+            });
+        }
+
+        function removeFavorite(index) {
+            const favorites = getFavorites();
+            favorites.splice(index, 1);
+            localStorage.setItem("favorites", JSON.stringify(favorites));
+            displayFavorites();
+        }
+
+        displayFavorites();
+    </script>
+</body>
+</html>
